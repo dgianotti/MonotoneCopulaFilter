@@ -177,9 +177,9 @@ The averaging of quantiles implements a form of **concordance-based smoothing**.
 | Extrapolation | Reliable | Not recommended |
 | Confidence intervals | Parametric | Bootstrap |
 
-**Use linear regression when**: You need parametric inference, extrapolation, or the relationship is truly linear.
+**Use linear regression when**: The critical relationship is the distribution of a dependent variable, conditioned on an error-free independent variable.
 
-**Use copula smoother when**: The relationship is nonlinear, you have outliers, or you want symmetric treatment.
+**Use copula smoother when**: You want symmetric treatment of two (not necessarily linear) variables.
 
 ### vs. Isotonic Regression
 
@@ -194,7 +194,7 @@ Isotonic regression finds the monotonic function that minimizes squared errors f
 
 **Use isotonic regression when**: You need Y as an explicit function of X and can tolerate step functions.
 
-**Use copula smoother when**: You want smoothness and symmetric variable treatment.
+**Use copula smoother when**: You want symmetric variable treatment.
 
 ### vs. LOESS/Local Regression
 
@@ -208,7 +208,7 @@ LOESS fits local polynomials to subsets of data.
 | Computational cost | O(n²) | O(n log n) |
 | Extrapolation | Poor | Not recommended |
 
-**Use LOESS when**: You want flexibility without monotonicity constraints.
+**Use LOESS when**: No monotonicity constraints.
 
 **Use copula smoother when**: Monotonicity is required or desired.
 
@@ -223,9 +223,9 @@ Splines (including monotonic splines) fit piecewise polynomials.
 | Knot selection | Required | Not needed |
 | Outlier handling | Moderate | High |
 
-**Use splines when**: You need high smoothness and can specify knot locations.
+**Use splines when**: You need high smoothness.
 
-**Use copula smoother when**: You want automatic smoothing without tuning.
+**Use copula smoother when**: You want raw relationship with no assumptions beyond an underlying monotonic process- or data-generation- relationship.
 
 ## Statistical Properties
 
@@ -323,20 +323,12 @@ Potential issues:
 - Individual variation creates scatter
 - Neither dose nor response is "dependent" in exploratory phase
 
-**Example workflow**:
-```
-1. Log-transform dose (to handle wide range)
-2. Apply increasing monotone copula smoother
-3. Bootstrap CIs to assess uncertainty
-4. Use for dose selection and safety analysis
-```
-
 ### 2. Education: Learning Curves
 
 **Context**: Performance improvement with practice time
 
 **Why copula smoother?**
-- Learning typically shows monotonic improvement
+- Learning (latent) typically shows monotonic improvement, even with inherent variability in non-latent observables
 - Individual differences create variability
 - Time and performance are interconnected
 
@@ -386,17 +378,16 @@ Potential issues:
 
 ### 1. Monotonicity Assumption
 
-**Limitation**: Method enforces monotonicity even when data isn't truly monotonic
+**Caveat**: Requires process-based justification for monotonicity of underlying relationship.
 
 **Impact**: 
-- Non-monotonic patterns will be distorted
-- May mask important features (e.g., saturation effects)
+- Unreasonable relationship for non-monotone relationships.
 
 **Diagnostic**: 
 - Plot residuals or local slopes
 - Compare to unconstrained smoother (e.g., LOESS)
 
-**Solution**: If non-monotonic, use alternative methods or segment data
+**Solution**: If non-monotonic, use more approriate methods or, with proper mechanistic rationale, segment data
 
 ### 2. Extrapolation
 
@@ -409,11 +400,11 @@ Potential issues:
 **Recommendation**: 
 - Avoid extrapolation when possible
 - If necessary, use with extreme caution and wide confidence intervals
-- Consider parametric models for extrapolation
+- Consider parametric models for extrapolation. Ideally, extrapolation methods should be problem-specific
 
 ### 3. Ties and Discrete Data
 
-**Limitation**: Method assumes continuous data; ties can cause issues
+**Limitation**: Method assumes continuous data; large numbers of ties can cause issues
 
 **Impact**:
 - Many tied values lead to step-like curves
@@ -421,23 +412,9 @@ Potential issues:
 
 **Solution**:
 - Small jitter added in bootstrap helps
-- For highly discrete data, consider ordinal models
+- For highly discrete data, this is not the correct method
 
-### 4. Sample Size Requirements
-
-**Limitation**: Needs sufficient data for stable quantile estimates
-
-**Minimum recommended**:
-- n ≥ 30 for basic smoothing
-- n ≥ 50 for stable results
-- n ≥ 100 for reliable bootstrap CIs
-
-**Small sample behavior**:
-- High variability in smoothed curve
-- Wide confidence intervals
-- Sensitivity to individual points
-
-### 5. Computational Considerations
+### 4. Computational Considerations
 
 **Time complexity**:
 - Core smoothing: O(n log n) due to sorting
@@ -445,13 +422,13 @@ Potential issues:
 
 **Memory**:
 - Bootstrap stores n × B matrix
-- Can be large for big datasets
+- Can be large for very large datasets
 
 **Practical limits**:
 - Single dataset: up to ~10,000 points easily
 - Bootstrap: trade off B and computational time
 
-### 6. Interpretation Challenges
+### 5. Interpretation
 
 **Limitation**: Unlike parametric models, no simple summary statistics
 
@@ -463,24 +440,11 @@ Potential issues:
 - Best conveyed through plots
 - Quantitative summaries require additional analysis (e.g., slope at specific points)
 
-### 7. Dependence on Rank Information Only
-
-**Limitation**: Method uses only ordinal information (ranks)
-
-**Lost information**:
-- Ignores the magnitude of differences
-- Two datasets with same ranks give same result
-
-**Implication**:
-- Robust to outliers (advantage)
-- May miss important metric information (disadvantage)
-
 ## Best Practices
 
 ### 1. Data Preprocessing
 
-- **Remove NaN/Inf values**: Method requires complete cases
-- **Consider transformations**: Log-transform skewed variables
+- **Remove NaN/Inf values**: Method performs this preprocessing
 - **Check for outliers**: While method is robust, extreme outliers should be investigated
 - **Assess monotonicity**: Preliminary scatter plot to verify relationship is approximately monotonic
 
@@ -528,7 +492,7 @@ For data with unequal precision:
 Extending to 3+ variables:
 - Use copula-based ranking in each marginal
 - Average ranks across dimensions
-- Challenges: visualizatio and interpretation
+- Challenges: visualization and interpretation
 
 ### Conditional Copula Smoother
 
@@ -560,17 +524,13 @@ When X or Y are functions:
    - Barlow, R.E., et al. (1972). "Statistical Inference Under Order Restrictions." Wiley.
    - Robertson, T., et al. (1988). "Order Restricted Statistical Inference." Wiley.
 
-4. **Bootstrap Methods**:
-   - Efron, B., & Tibshirani, R.J. (1993). "An Introduction to the Bootstrap." Chapman & Hall/CRC.
-   - Davison, A.C., & Hinkley, D.V. (1997). "Bootstrap Methods and Their Application." Cambridge University Press.
-
 ### Related Methods
 
 - **Monotone Smoothing**: Ramsay, J.O. (1988). "Monotone regression splines in action." Statistical Science, 3(4), 425-441.
 - **Quantile Regression**: Koenker, R., & Bassett, G. (1978). "Regression quantiles." Econometrica, 46(1), 33-50.
 - **Nonparametric Methods**: Härdle, W. (1990). "Applied Nonparametric Regression." Cambridge University Press.
 
-### Software Implementations
+### Related Software Implementations
 
 - **R**: `isotone` package for isotonic regression; `quantreg` for quantile regression
 - **Python**: `scikit-learn` for isotonic regression; `statsmodels` for quantile regression
@@ -580,7 +540,24 @@ When X or Y are functions:
 
 The monotone copula smoother provides a robust, flexible, and interpretable method for fitting monotonic relationships to bivariate data. Its key advantages—symmetric variable treatment, outlier resistance, and automatic smoothing—make it particularly valuable for exploratory data analysis and applications where traditional regression assumptions are questionable.
 
-While the method has limitations (monotonicity requirement, extrapolation challenges, interpretation complexity), these are outweighed by its benefits in appropriate settings. By understanding when and how to apply the method, researchers and analysts can leverage its strengths for robust statistical modeling.
+## Citation
+
+If you use this method in your research, please cite the repository as follows: 
+[![DOI](https://zenodo.org/badge/1084490243.svg)](https://doi.org/10.5281/zenodo.17460262)
+
+Short Gianotti, D. J. (2025). *Monotone Copula Filter* (Version 1.0.0) [Software]. Zenodo. doi:10.5281/zenodo.17460262.
+
+Or, in BibTeX:
+@software{MonotoneCopulaFilterSoftware2025,
+  author = {Short Gianotti, Daniel J},
+  title = {Monotone Copula Filter},
+  month = Oct,
+  year = 2025,
+  publisher = {Zenodo},
+  version = {1.0.0},
+  doi = {10.5281/zenodo.17460262},
+  url = {https://doi.org/10.5281/zenodo.17460262}
+}
 
 For questions, extensions, or applications not covered here, please refer to the software documentation or contact the package maintainers.
 

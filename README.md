@@ -8,8 +8,8 @@ The **monotone copula filter** fits monotonic relationships to bivariate data wi
 
 ### Key Features
 
-- **Nonparametric**: No assumptions about functional form
 - **Symmetric**: Neither variable treated as explicitly dependent or independent
+- **Nonparametric**: No assumptions about functional form
 - **Monotonicity Constraints**: Enforces increasing or decreasing relationships
 - **Quantile-Based**: Robust to outliers and extreme values
 - **Bootstrap Confidence Intervals**: Estimate uncertainty in fitted curves
@@ -107,11 +107,10 @@ This creates a monotonic relationship that respects both variables equally.
 
 The monotone copula filter is ideal when:
 
+- Neither variable should be treated as strictly independent (coupled systems)
 - You need to enforce monotonicity (increasing or decreasing)
-- Neither variable should be treated as strictly independent
 - Your data has outliers or heavy tails
-- You want a nonparametric, distribution-free approach
-- You need confidence intervals via bootstrapping
+- You want avoid distributional / parametric assumptions
 
 ### Comparison to Other Methods
 
@@ -162,14 +161,29 @@ This project is licensed under the GNU General Public License v3.0. See the [LIC
 
 ### GPL v3 Key Points
 
-- ✓ Free to use, modify, and distribute
-- ✓ Source code must be made available
-- ✓ Derivative works must also be GPL v3
-- ✓ No warranty provided
+- Free to use, modify, and distribute
+- Source code must be made available
+- Derivative works must also be GPL v3
+- No warranty provided
 
 ## Citation
 
-If you use this method in your research, please cite appropriately. Citation information will be added upon publication.
+If you use this method in your research, please cite the repository as follows: 
+[![DOI](https://zenodo.org/badge/1084490243.svg)](https://doi.org/10.5281/zenodo.17460262)
+
+Short Gianotti, D. J. (2025). *Monotone Copula Filter* (Version 1.0.0) [Software]. Zenodo. doi:10.5281/zenodo.17460262.
+
+Or, in BibTeX:
+@software{MonotoneCopulaFilterSoftware2025,
+  author = {Short Gianotti, Daniel J},
+  title = {Monotone Copula Filter},
+  month = Oct,
+  year = 2025,
+  publisher = {Zenodo},
+  version = {1.0.0},
+  doi = {10.5281/zenodo.17460262},
+  url = {https://doi.org/10.5281/zenodo.17460262}
+}
 
 ## Contributing
 
@@ -178,7 +192,3 @@ Contributions are welcome! Please feel free to submit issues or pull requests.
 ## Contact
 
 For questions or issues, please open an issue on GitHub.
-
-## Acknowledgments
-
-This implementation provides a robust, language-agnostic solution for monotonic curve fitting in statistical applications.
